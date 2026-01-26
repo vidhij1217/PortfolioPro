@@ -1,0 +1,53 @@
+.editor-sidebar {
+  width: 360px;
+  padding: 16px;
+  overflow-y: auto;
+  border-right: 1px solid #e5e5e5;
+  background: #fafafa;
+}
+
+.editor-section {
+  margin-bottom: 24px;
+}
+
+.editor-section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.editor-field {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 12px;
+}
+
+.editor-field label {
+  font-size: 13px;
+  margin-bottom: 4px;
+  color: #444;
+}
+
+.editor-field input,
+.editor-field textarea {
+  padding: 8px;
+  font-size: 14px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+}
+
+.editor-repeater-item {
+  padding: 12px;
+  border: 1px dashed #ccc;
+  margin-bottom: 12px;
+  border-radius: 6px;
+  background: #fff;
+}
+
+.editor-repeater-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}

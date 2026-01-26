@@ -1,0 +1,35 @@
+--- server/ai-system/providers/rules-ats.cjs.backup
++++ server/ai-system/providers/rules-ats.cjs
+@@ -14,6 +14,13 @@
+   async analyze(resumeText, jobDescription, options = {}) {
+     logger.tier('rules', 'Starting rules-based analysis...');
+     
++    // Validate input
++    if (!resumeText || resumeText.trim().length < 10) {
++      logger.warn('Rules ATS: Insufficient resume text provided');
++      return this._getInsufficientDataResponse();
++    }
++    
+     try {
+       const score = this._calculateScore(resumeText, jobDescription);
+       const breakdown = this._calculateBreakdown(resumeText, jobDescription);
+@@ -175,6 +182,19 @@
+     };
+   }
+ 
++  _getInsufficientDataResponse() {
++    return {
++      score: 0,
++      breakdown: {},
++      strengths: ['Upload a resume to begin analysis'],
++      weaknesses: ['No resume content provided'],
++      missing_keywords: [],
++      suggestions: ['Please upload a resume file for analysis'],
++      ai_insights: 'Waiting for resume upload...',
++      metadata: { insufficient_data: true }
++    };
++  }
++
+   _getFallbackResponse() {
+     return {
+       score: 50,

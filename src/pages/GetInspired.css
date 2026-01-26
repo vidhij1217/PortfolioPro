@@ -1,0 +1,406 @@
+/* ======================================================
+   Get Inspired - Styles
+   Matches classes used in GetInspired.jsx
+   ====================================================== */
+
+.get-inspired-page {
+  min-height: 100vh;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+}
+
+/* Page Title (used in JSX as .page-title) */
+.page-title,
+.getinspired-title {
+  font-size: 2.3rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0 0 8px 0;
+}
+
+/* Subtitle helper */
+.getinspired-subtitle {
+  color: var(--text-muted);
+  font-size: 1rem;
+}
+
+/* =========================
+   Top Controls (search / sort / filter)
+   ========================= */
+.top-controls {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+/* Search wrapper sizing (approx 65% width on large screens) */
+.search-wrapper {
+  flex: 0 0 65%;
+  width: 65%;
+}
+
+.search-input {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border-radius: 12px;
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+  transition: 0.2s ease;
+  font-size: 0.95rem;
+}
+
+.search-input:focus {
+  outline: none;
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 0 3px rgba(91,124,250,0.08);
+}
+
+/* Sort / Filter controls on the right */
+.control-btn,
+.form-select {
+  min-width: 130px;
+  background-color: var(--bg-secondary);
+  border-radius: 10px;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
+  transition: all 0.18s ease;
+  font-size: 0.95rem;
+}
+
+.form-select:hover,
+.form-select:focus,
+.control-btn:hover,
+.control-btn:focus {
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 0 0.15rem rgba(91,124,250,0.06);
+  outline: none;
+}
+
+/* Reduced width variants (if used) */
+.sort-button .form-select,
+.filter-button .form-select {
+  min-width: 120px;
+  padding: 0.55rem 0.75rem;
+  border-radius: 10px;
+}
+
+/* For small screens: stack controls */
+@media (max-width: 768px) {
+  .top-controls {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.75rem;
+  }
+  .search-wrapper {
+    width: 100%;
+    flex: 1 1 auto;
+  }
+  .control-btn,
+  .form-select {
+    width: 100%;
+  }
+}
+
+/* =========================
+   Portfolio Card
+   ========================= */
+.portfolio-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 100%;
+  overflow: hidden;
+  position: relative;
+  cursor: default;
+}
+
+/* hover lift and stronger border */
+.portfolio-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--accent-primary);
+  box-shadow: var(--shadow-md);
+}
+
+/* Header */
+.portfolio-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.portfolio-name {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+/* Actions group (icons on the right) */
+.portfolio-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Icons inside actions */
+.portfolio-actions i,
+.portfolio-actions span.icon-click {
+  font-size: 1.1rem;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: color 0.22s ease, transform 0.18s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Counter after icon (small number) */
+.portfolio-actions .ms-1 {
+  margin-left: 0.35rem;
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+/* Hover effect */
+.portfolio-actions i:hover,
+.portfolio-actions span.icon-click:hover {
+  color: var(--accent-primary);
+  transform: scale(1.15);
+}
+
+/* Make clickable span accessible via keyboard */
+.icon-click {
+  user-select: none;
+}
+.icon-click:focus {
+  outline: none;
+  box-shadow: 0 0 0 4px rgba(91,124,250,0.08);
+  border-radius: 6px;
+}
+
+/* Bookmark fill / active states can use the same accent color */
+.bi-bookmark-fill,
+.bi-heart-fill {
+  color: var(--accent-primary);
+}
+
+.comment-section {
+  background: #fafafa;
+  border-radius: 10px;
+  padding: 12px;
+}
+
+.comment-line {
+  margin-top: 0.45rem !important;
+  margin-bottom: 0.75rem;
+}
+
+.comment-item {
+  margin-bottom: 8px;
+}
+
+.comment-item p {
+  margin: 4px 0 0;
+}
+
+.comment-input textarea {
+  width: 100%;
+  resize: none;
+}
+
+/* =========================
+   Preview image
+   ========================= */
+.portfolio-card img {
+  width: 100%;
+  height: 180px;
+  object-fit: cover;
+  border-radius: 12px;
+  display: block;
+  border: 1px solid rgba(0,0,0,0.04);
+  margin-bottom: -1rem;
+}
+
+/* Link to public portfolio should have no underline */
+.portfolio-card a {
+  text-decoration: none;
+  color: inherit;
+}
+
+/* Description */
+.portfolio-description {
+  color: var(--text-secondary);
+  line-height: 1.5;
+  font-size: 0.95rem;
+  min-height: 90px;
+  margin: 12px 0;
+}
+
+.about{
+  margin-bottom: -1rem !important;
+}
+
+/* Footer */
+.portfolio-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-top: 1px solid var(--border-color);
+  padding-top: 0.75rem;
+  font-size: 0.9rem;
+}
+
+.portfolio-madeby {
+  color: var(--text-secondary);
+}
+
+.portfolio-date {
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+/* Small tweaks for Bootstrap .h-100 usage (ensure card stretches) */
+.h-100.portfolio-card {
+  height: 100%;
+}
+
+/* Empty / Loading state styles */
+.get-inspired-page .container.text-center h2 {
+  margin-top: 2rem;
+  color: var(--text-primary);
+}
+
+/* Utility styles */
+.text-accent {
+  color: var(--accent-primary);
+  font-weight: 600;
+}
+
+/* Accessibility / focus outlines for interactive elements inside card */
+.portfolio-actions button,
+.portfolio-actions a,
+.portfolio-actions i,
+.icon-click {
+  outline: none;
+}
+.portfolio-actions button:focus,
+.portfolio-actions a:focus,
+.portfolio-actions i:focus,
+.icon-click:focus {
+  box-shadow: 0 0 0 4px rgba(91,124,250,0.08);
+  border-radius: 6px;
+}
+
+/* Responsive adjustments */
+@media (max-width: 992px) {
+  .search-wrapper {
+    width: 60%;
+  }
+}
+
+@media (max-width: 768px) {
+  .portfolio-card {
+    padding: 1.25rem;
+  }
+  .portfolio-description {
+    min-height: auto;
+  }
+  .page-title {
+    font-size: 1.6rem;
+  }
+}
+
+/* Small utility spacing helpers (if you used ms-1 etc.) */
+.ms-1 { margin-left: .25rem !important; }
+.me-3 { margin-right: 1rem !important; }
+
+/* ensure form-select default from bootstrap doesn't clash too much */
+.form-select {
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+/* Ensure clickable preview image has subtle hover */
+.portfolio-card a img:hover {
+  transform: scale(1.02);
+  transition: transform 0.18s ease;
+}
+
+/* Override spacing for comment area: ensure compact spacing where used */
+/* .my-3 {
+  margin-top: -0.75rem !important;
+  margin-bottom: -0.75rem !important;
+}
+
+.mt-3 {
+  margin-top: -1rem !important;
+} */
+
+/* Toast notification (bottom right) */
+.toast-notification {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  background: linear-gradient(135deg, var(--accent-primary), var(--accent-hover));
+  color: #fff;
+  padding: 14px 20px;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  z-index: 9999;
+  animation: slideInUp 0.3s ease, slideOutDown 0.3s ease 2.7s forwards;
+}
+
+.toast-notification i {
+  font-size: 1.2rem;
+}
+
+@keyframes slideInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideOutDown {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+}
+
+@media (max-width: 768px) {
+  .toast-notification {
+    bottom: 16px;
+    right: 16px;
+    padding: 12px 16px;
+    font-size: 0.9rem;
+  }
+}

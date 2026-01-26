@@ -1,0 +1,38 @@
+--- index.cjs.old	2024-12-06 00:00:00.000000000 +0000
++++ index.cjs.new	2024-12-06 00:01:00.000000000 +0000
+@@ -230,14 +230,32 @@
+ app.post("/api/ats-check", upload.single("resume"), async (req, res) => {
+   try {
+     const jd = req.body.jobDescription || "";
+     if (!req.file) return res.status(400).json({ error: "No file uploaded" });
+ 
+-    const txt = await extractTextFromFileNew(req.file.path, req.file.originalname, req.file.mimetype);
+-
+-    await fs.unlink(req.file.path).catch(() => {});
++    let txt;
++    try {
++      txt = await extractTextFromFileNew(req.file.path, req.file.originalname, req.file.mimetype);
++    } catch (extractError) {
++      console.error("Extraction failed:", extractError.message);
++      // Don't delete file yet for debugging
++      console.log("File kept for debugging:", req.file.path);
++      
++      return res.status(400).json({ 
++        error: "Text extraction failed",
++        message: extractError.message,
++        suggestion: extractError.message.includes("Type3") ? 
++          "PDF uses custom fonts. Try converting to DOCX or using standard fonts." :
++          extractError.message.includes("scanned") ?
++          "PDF appears scanned. Please upload a searchable PDF." :
++          "Try converting your file to a different format (DOCX or TXT)."
++      });
++    }
++
++    // Only delete if extraction was successful
++    await fs.unlink(req.file.path).catch(() => {});
++    console.log("File cleaned up:", req.file.path);
+ 
+     const result = scoreResume(txt, jd);
+     return res.json({ result });
+   } catch (err) {
+     console.error(err);

@@ -1,0 +1,24 @@
+JANE DOE - SOFTWARE ENGINEER
+
+CONTACT
+Email: jane@example.com
+Phone: (123) 456-7890
+
+SUMMARY
+Full-stack developer with 5+ years experience in JavaScript, React, and Node.js.
+
+SKILLS
+- JavaScript, React, Node.js
+- Python, Django
+- AWS, Docker
+- Git, Agile
+
+EXPERIENCE
+Senior Software Engineer, Tech Solutions Inc. (2020-Present)
+- Developed microservices architecture
+
+EDUCATION
+B.S. Computer Science, State University (2018)
+
+PROJECTS
+- E-commerce platform with React & Node.js

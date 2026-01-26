@@ -1,0 +1,256 @@
+/* ============================================
+   HOME PAGE ELEGANT STYLING
+   ============================================ */
+
+/* Hero Section */
+.hero-section {
+    /* Use the public image as a full-bleed background */
+    background-image: url('/HomePage.png');
+    background-size: cover;
+    background-position: center center;
+    background-repeat: no-repeat;
+    /* keep a fallback background color for very small screens / while image loads */
+    background-color: var(--bg-tertiary) !important;
+    transition: background-color 0.3s ease;
+    position: relative;
+    overflow: hidden;
+    margin-top: 0.5rem !important;
+    padding-top: 2rem !important;
+    padding-bottom: 2rem !important;
+}
+
+/* Mobile view: Use Home_mobile.png for screens smaller than 576px */
+@media (max-width: 575.98px) {
+    .hero-section {
+        background-image: url('/Home_mobile.png');
+        background-size: cover;
+        background-position: center center;
+        padding-top: 1rem !important;
+        padding-bottom: 1rem !important;
+    }
+}
+
+/* Tablet view: Use Home_tab.png with cover to fit screen completely */
+@media (min-width: 576px) and (max-width: 991.98px) {
+    .hero-section {
+        background-image: url('/Home_tab.png');
+        background-size: cover;
+        background-position: center center;
+        background-repeat: no-repeat;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding-top: 0 !important;
+        padding-bottom: 0 !important;
+    }
+
+    .hero-section .container {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 100%;
+    }
+
+    .hero-section .row {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+}
+
+/* Subtle dark overlay so the image is visible but not highlighted */
+.hero-section::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(rgba(0,0,0,0.30), rgba(0,0,0,0.30));
+    z-index: 1;
+    pointer-events: none;
+}
+
+/* Ensure content sits above the overlay */
+.hero-section > .container {
+    position: relative;
+    z-index: 2;
+}
+
+/* Home Page - PortfolioPro Logo Styling */
+.home-navbar .navbar-brand {
+    color: #B56576 !important;
+    font-size: 2rem !important;
+    font-weight: 700 !important;
+}
+
+/* .hero-section::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    right: -50%;
+    width: 100%;
+    height: 200%;
+    background: radial-gradient(circle, var(--accent-primary) 0%, transparent 70%);
+    opacity: 0.05;
+    animation: float 20s ease-in-out infinite;
+} */
+
+/* .mb-4 {
+    margin-bottom: 1.5rem !important;
+    margin-top: -4.5rem !important;
+} */
+
+@keyframes float {
+    0%, 100% { transform: translate(0, 0) rotate(0deg); }
+    50% { transform: translate(-30px, -30px) rotate(180deg); }
+}
+
+/* Hero Section Centered Content */
+.hero-section h1 {
+    margin-bottom: 1.75rem !important;
+    font-size: 4.5rem;
+    margin-top: 0.60rem !important;
+    margin-bottom: 2rem !important;
+}
+
+.hero-section .lead {
+    margin-bottom: 3rem !important;
+    color: white !important;
+}
+
+/* Primary CTA Button */
+.custom-cta-btn {
+    background-color: var(--accent-primary) !important;
+    border-color: var(--accent-primary) !important;
+    color: white !important;
+    box-shadow: var(--shadow-md);
+    transition: all 0.3s ease;
+}
+
+.custom-cta-btn:hover {
+    background-color: var(--accent-hover) !important;
+    border-color: var(--accent-hover) !important;
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+}
+
+/* Secondary Outline Button */
+.custom-outline-btn {
+    border: 2px solid white !important;
+    color: white !important;
+    background-color: transparent !important;
+    transition: all 0.3s ease;
+}
+
+.custom-outline-btn:hover {
+    background-color: var(--accent-primary) !important;
+    color: white !important;
+    border-color: var(--accent-primary) !important;
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+}
+
+/* Features Section */
+.features-section {
+    background-color: var(--bg-secondary) !important;
+    transition: background-color 0.3s ease;
+}
+
+.features-section .card {
+    background-color: var(--card-bg) !important;
+    border: 1px solid var(--border-color) !important;
+    transition: all 0.3s ease;
+    border-radius: 16px !important;
+}
+
+.features-section .card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-lg);
+    border-color: var(--accent-primary) !important;
+}
+
+.features-section .card-title {
+    color: var(--text-primary) !important;
+    transition: color 0.3s ease;
+}
+
+.features-section .card-text {
+    color: var(--text-muted);
+    transition: color 0.3s ease;
+}
+
+[data-theme='dark'] .features-section .card-text,
+[data-theme='dark'] .features-section .card-text.text-muted {
+    color: #FFFFFF !important;
+}
+
+/* FAQ Section */
+.faq-section {
+    background-color: var(--bg-tertiary) !important;
+    transition: background-color 0.3s ease;
+}
+
+.faq-section .accordion-item {
+    background-color: var(--card-bg) !important;
+    border: 1px solid var(--border-color) !important;
+    transition: all 0.3s ease;
+}
+
+.faq-section .accordion-button {
+    background-color: var(--card-bg) !important;
+    color: var(--text-primary) !important;
+    transition: all 0.3s ease;
+}
+
+.faq-section .accordion-button:not(.collapsed) {
+    background-color: var(--bg-secondary) !important;
+    color: var(--accent-primary) !important;
+    box-shadow: none;
+}
+
+.faq-section .accordion-button:focus {
+    box-shadow: 0 0 0 0.25rem rgba(181, 101, 118, 0.25);
+    border-color: var(--accent-primary);
+}
+
+[data-theme='dark'] .faq-section .accordion-button {
+    color: var(--text-primary) !important;
+}
+
+[data-theme='dark'] .faq-section .accordion-button::after {
+    background-color: #E0E0E0 !important;
+}
+
+[data-theme='dark'] .faq-section .accordion-button:focus {
+    box-shadow: 0 0 0 0.25rem rgba(217, 119, 166, 0.25);
+}
+
+.faq-section .accordion-body {
+    background-color: var(--card-bg) !important;
+    color: var(--text-secondary);
+    transition: all 0.3s ease;
+}
+
+[data-theme='dark'] .faq-section .accordion-body {
+    color: #E0E0E0 !important;
+}
+
+/* Hero Image Container */
+.hero-image-container {
+    padding: 20px;
+    border-radius: 16px;
+    box-shadow: var(--shadow-lg);
+    background: linear-gradient(135deg, var(--bg-secondary) 0%, var(--bg-tertiary) 100%);
+    transition: all 0.3s ease;
+}
+
+/* Section Headings */
+h2.display-4 {
+    color: var(--text-primary) !important;
+    transition: color 0.3s ease;
+}
+
+.lead {
+    color: var(--text-muted) !important;
+    transition: color 0.3s ease;
+}

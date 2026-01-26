@@ -1,0 +1,141 @@
+/*
+  server/extractText.cjs
+  Primary: pdf-parse / mammoth / text
+  Fallback: convert -> images -> OCR (tesseract.js)
+*/
+
+const fs = require('fs/promises');
+const path = require('path');
+const os = require('os');
+const execa = require('execa');
+const pdfParse = require('pdf-parse');
+const mammoth = require('mammoth');
+const { createWorker } = require('tesseract.js');
+
+async function exists(p) {
+  try { await fs.stat(p); return true; } catch { return false; }
+}
+
+async function runPdftoppmToPng(pdfPath, outPrefix, maxPages = 2) {
+  const args = ['-png', '-f', '1', '-l', String(maxPages), pdfPath, outPrefix];
+  await execa('pdftoppm', args);
+  const produced = [];
+  for (let i = 1; i <= maxPages; i++) {
+    const candidate = `${outPrefix}-${i}.png`;
+    if (await exists(candidate)) produced.push(candidate);
+  }
+  return produced;
+}
+
+async function convertDocxToPdf(docxPath, outDir) {
+  await execa('soffice', ['--headless', '--convert-to', 'pdf', '--outdir', outDir, docxPath]);
+  const basename = path.basename(docxPath, path.extname(docxPath));
+  return path.join(outDir, `${basename}.pdf`);
+}
+
+async function ocrImagesToText(imagePaths) {
+  // replace existing ocrImagesToText implementation with this
+const { execa } = require('execa'); // at top: adjust if you already import execa differently
+
+async function ocrImagesToText(imagePaths) {
+  // Use native tesseract CLI for speed & reliability.
+  // tesseract <image> stdout -l eng
+  let combined = '';
+  for (const img of imagePaths) {
+    try {
+      const { stdout } = await execa('tesseract', [img, 'stdout', '-l', 'eng'], { timeout: 120000 }); // 2 min per image
+      combined += '\n' + (stdout || '');
+    } catch (err) {
+      console.warn('OCR CLI error for', img, err && err.message ? err.message : err);
+      // fallback: try tesseract.js worker if desired (optional)
+    }
+  }
+  return combined;
+}
+
+}
+
+function normalizeText(s) {
+  return (s || '').replace(/\\r/g, ' ').replace(/\\n+/g, '\\n').trim();
+}
+
+const MIN_CHARS = 50;
+
+async function extractTextFromFile(filepath, originalname = '', mimetype = '') {
+  const buf = await fs.readFile(filepath);
+
+  // Primary extraction
+  let extracted = '';
+  try {
+    if (originalname.toLowerCase().endsWith('.pdf') || mimetype === 'application/pdf') {
+      const r = await pdfParse(buf);
+      extracted = r && r.text ? r.text : '';
+    } else if (originalname.toLowerCase().endsWith('.docx') || mimetype.includes('wordprocessingml') || originalname.toLowerCase().endsWith('.doc')) {
+      try {
+        const r = await mammoth.extractRawText({ buffer: buf });
+        extracted = r && r.value ? r.value : '';
+      } catch (e) {
+        extracted = '';
+      }
+    } else {
+      extracted = buf.toString('utf8');
+    }
+  } catch (e) {
+    console.warn('Primary extraction error:', e && e.message ? e.message : e);
+    extracted = '';
+  }
+
+  extracted = normalizeText(extracted);
+  if (extracted.length >= MIN_CHARS) return extracted;
+
+  // OCR fallback
+  console.log('OCR fallback: extracted chars=', extracted.length, '-- attempting OCR');
+  const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), 'ocr-'));
+  const outPrefix = path.join(tmpDir, 'page');
+  const imageFiles = [];
+
+  try {
+    if (originalname.toLowerCase().endsWith('.pdf') || mimetype === 'application/pdf') {
+      try {
+        const produced = await runPdftoppmToPng(filepath, outPrefix, 2);
+        imageFiles.push(...produced);
+      } catch (err) {
+        console.warn('pdftoppm failed:', err && err.message ? err.message : err);
+      }
+    } else if (originalname.toLowerCase().endsWith('.docx') || originalname.toLowerCase().endsWith('.doc') || mimetype.includes('wordprocessingml')) {
+      try {
+        const pdfOut = await convertDocxToPdf(filepath, tmpDir);
+        if (await exists(pdfOut)) {
+          const produced = await runPdftoppmToPng(pdfOut, outPrefix, 2);
+          imageFiles.push(...produced);
+        }
+      } catch (err) {
+        console.warn('docx->pdf conversion failed:', err && err.message ? err.message : err);
+      }
+    } else {
+      if (/\\.(png|jpe?g|bmp|tiff)$/i.test(originalname)) imageFiles.push(filepath);
+    }
+
+    if (imageFiles.length === 0) {
+      console.warn('No images produced for OCR fallback');
+      return extracted;
+    }
+
+    const ocrText = await ocrImagesToText(imageFiles);
+    const finalText = normalizeText(ocrText);
+    if (finalText.length >= MIN_CHARS) return finalText;
+    console.warn('OCR produced insufficient text:', finalText.length);
+    return (extracted || finalText);
+  } finally {
+    try {
+      const files = await fs.readdir(tmpDir).catch(()=>[]);
+      for (const f of files) {
+        const p = path.join(tmpDir, f);
+        await fs.unlink(p).catch(()=>{});
+      }
+      await fs.rmdir(tmpDir).catch(()=>{});
+    } catch (e) {}
+  }
+}
+
+module.exports = { extractTextFromFile };

@@ -1,0 +1,194 @@
+const fs = require('fs');
+const path = require('path');
+const mammoth = require('mammoth');
+
+// Dynamically load PDF libraries
+let pdfParse, pdf2json;
+try {
+  pdfParse = require('pdf-parse');
+  console.log('[EXTRACT] pdf-parse loaded successfully');
+} catch (e) {
+  console.warn('[EXTRACT] pdf-parse not available:', e.message);
+}
+
+try {
+  const Pdf2json = require('pdf2json');
+  pdf2json = Pdf2json;
+  console.log('[EXTRACT] pdf2json loaded successfully');
+} catch (e) {
+  console.warn('[EXTRACT] pdf2json not available:', e.message);
+}
+
+/**
+ * Multi-layer text extraction with fallbacks
+ */
+async function extractTextFromFile(filepath, originalname, mimetype) {
+  console.log(`\n[EXTRACT] === STARTING EXTRACTION ===`);
+  console.log(`[EXTRACT] File: ${path.basename(filePath)}`);
+  console.log(`[EXTRACT] Type: ${fileType}`);
+  
+  let text = '';
+  let extractionMethod = '';
+  
+  try {
+    // ========== PDF EXTRACTION ==========
+    if (fileType === 'pdf') {
+      console.log('[EXTRACT] Processing as PDF');
+      
+      // Verify it's actually a PDF
+      const buffer = fs.readFileSync(filePath);
+      const isPdf = buffer.slice(0, 4).toString() === '%PDF';
+      
+      if (!isPdf) {
+        throw new Error('File is not a valid PDF (missing PDF header)');
+      }
+      
+      // METHOD 1: Try pdf-parse
+      if (pdfParse) {
+        try {
+          console.log('[EXTRACT] Attempting pdf-parse extraction...');
+          extractionMethod = 'pdf-parse';
+          const data = await pdfParse(buffer);
+          text = data.text || '';
+          console.log(`[EXTRACT] pdf-parse extracted ${text.length} chars`);
+        } catch (pdfParseError) {
+          console.warn('[EXTRACT] pdf-parse failed:', pdfParseError.message);
+        }
+      }
+      
+      // METHOD 2: Try pdf2json (if needed)
+      if ((!text || text.trim().length < 100) && pdf2json) {
+        try {
+          console.log('[EXTRACT] Attempting pdf2json extraction...');
+          extractionMethod = 'pdf2json';
+          const pdf2jsonText = await new Promise((resolve, reject) => {
+            const pdfParser = new pdf2json();
+            let extracted = '';
+            
+            pdfParser.on('pdfParser_dataError', err => {
+              reject(new Error(`pdf2json error: ${err.parserError}`));
+            });
+            
+            pdfParser.on('pdfParser_dataReady', pdfData => {
+              try {
+                if (pdfData.Pages && Array.isArray(pdfData.Pages)) {
+                  pdfData.Pages.forEach(page => {
+                    if (page.Texts && Array.isArray(page.Texts)) {
+                      page.Texts.forEach(textObj => {
+                        if (textObj.R && Array.isArray(textObj.R)) {
+                          textObj.R.forEach(run => {
+                            if (run.R) {
+                              extracted += decodeURIComponent(run.R) + ' ';
+                            }
+                          });
+                        }
+                      });
+                    }
+                  });
+                }
+                resolve(extracted.trim());
+              } catch (e) {
+                reject(e);
+              }
+            });
+            
+            pdfParser.loadPDF(filePath);
+          });
+          
+          if (pdf2jsonText && pdf2jsonText.trim().length > text.trim().length) {
+            text = pdf2jsonText;
+            console.log(`[EXTRACT] pdf2json extracted ${text.length} chars`);
+          }
+        } catch (pdf2jsonError) {
+          console.warn('[EXTRACT] pdf2json failed:', pdf2jsonError.message);
+        }
+      }
+      
+      // VALIDATION
+      const cleanText = text.trim();
+      console.log(`[EXTRACT] Final text length: ${cleanText.length} chars`);
+      
+      if (cleanText.length < 50) {
+        const hasType3Fonts = buffer.includes('Type3') || buffer.includes('type3');
+        let errorMsg = 'Could not extract sufficient text from PDF. ';
+        
+        if (hasType3Fonts) {
+          errorMsg += 'PDF uses custom (Type3) fonts that cannot be read. ';
+        }
+        
+        errorMsg += 'Please try: 1) Converting to DOCX format, ';
+        errorMsg += '2) Using standard fonts (Arial, Times New Roman), ';
+        errorMsg += '3) Ensuring PDF is searchable (not scanned).';
+        
+        throw new Error(errorMsg);
+      }
+      
+      return cleanText;
+    }
+    
+    // ========== DOCX EXTRACTION ==========
+    else if (fileType === 'docx') {
+      console.log('[EXTRACT] Processing as DOCX');
+      extractionMethod = 'mammoth';
+      
+      const result = await mammoth.extractRawText({ path: filePath });
+      text = result.value || '';
+      console.log(`[EXTRACT] mammoth extracted ${text.length} chars`);
+      
+      if (!text || text.trim().length < 50) {
+        throw new Error('DOCX file appears empty or contains no extractable text');
+      }
+      
+      return text.trim();
+    }
+    
+    // ========== TXT EXTRACTION ==========
+    else if (fileType === 'txt') {
+      console.log('[EXTRACT] Processing as TXT');
+      extractionMethod = 'fs.readFile';
+      
+      text = fs.readFileSync(filePath, 'utf8');
+      console.log(`[EXTRACT] Text file read: ${text.length} chars`);
+      
+      if (!text || text.trim().length < 50) {
+        throw new Error('Text file is empty or too short (minimum 50 chars)');
+      }
+      
+      return text.trim();
+    }
+    
+    // ========== UNSUPPORTED ==========
+    else {
+      throw new Error(`Unsupported file type: ${fileType}. Use PDF, DOCX, or TXT.`);
+    }
+    
+  } catch (error) {
+    console.error(`[EXTRACT] FAILED: ${error.message}`);
+    throw error;
+  }
+}
+
+/**
+ * Get file type from mimetype or filename
+ */
+function getFileType(mimetype, filename) {
+  if (mimetype) {
+    if (mimetype.includes('pdf')) return 'pdf';
+    if (mimetype.includes('word') || mimetype.includes('document')) return 'docx';
+    if (mimetype.includes('text')) return 'txt';
+  }
+  
+  if (filename) {
+    const ext = path.extname(filename).toLowerCase();
+    if (ext === '.pdf') return 'pdf';
+    if (ext === '.docx' || ext === '.doc') return 'docx';
+    if (ext === '.txt') return 'txt';
+  }
+  
+  return 'unknown';
+}
+
+module.exports = {
+  extractTextFromFile,
+  getFileType
+};

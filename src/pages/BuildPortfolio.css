@@ -1,0 +1,128 @@
+/* src/pages/BuildPortfolio.css */
+
+/* Wrapper */
+.bp-wrapper {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+/* Content Container */
+.bp-content {
+  text-align: center;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 18px;
+  padding: 60px 40px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.14);
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+/* Icon */
+.bp-icon {
+  font-size: 80px;
+  margin-bottom: 24px;
+  background: linear-gradient(135deg, var(--accent-primary), var(--accent-hover));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  display: inline-block;
+}
+
+/* Title */
+.bp-title {
+  margin-bottom: 16px;
+  font-size: clamp(2.2rem, 4vw, 2.8rem);
+  font-weight: 800;
+  background: linear-gradient(135deg, var(--accent-primary), var(--accent-hover));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Description */
+.bp-description {
+  margin-bottom: 16px;
+  font-size: 1.1rem;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+/* Subtitle */
+.bp-subtitle {
+  font-size: 1rem;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+/* Link */
+.bp-link {
+  color: var(--accent-primary);
+  text-decoration: none;
+  font-weight: 700;
+  transition: color 0.2s ease;
+  position: relative;
+}
+
+.bp-link:hover {
+  color: var(--accent-hover);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .bp-wrapper {
+    padding: 1rem;
+    min-height: 80vh;
+  }
+
+  .bp-content {
+    padding: 40px 24px;
+  }
+
+  .bp-icon {
+    font-size: 60px;
+  }
+
+  .bp-title {
+    font-size: 2rem;
+    margin-bottom: 12px;
+  }
+
+  .bp-description {
+    font-size: 1rem;
+  }
+
+  .bp-subtitle {
+    font-size: 0.95rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .bp-wrapper {
+    padding: 1rem;
+  }
+
+  .bp-content {
+    padding: 30px 16px;
+  }
+
+  .bp-icon {
+    font-size: 50px;
+    margin-bottom: 16px;
+  }
+
+  .bp-title {
+    font-size: 1.6rem;
+  }
+
+  .bp-description,
+  .bp-subtitle {
+    font-size: 0.9rem;
+  }
+}

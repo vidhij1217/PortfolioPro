@@ -1,0 +1,106 @@
+--- index.cjs.backup	2024-12-06 00:00:00.000000000 +0000
++++ index.cjs.new	2024-12-06 00:05:00.000000000 +0000
+@@ -1,5 +1,6 @@
+ const express = require("express");
+ const fs = require("fs").promises;
++const fsSync = require("fs");
+ const path = require("path");
+ const stringSimilarity = require("string-similarity");
+ const supabaseUpload = require('./supabase-upload.cjs'); 
+@@ -7,6 +8,11 @@
+ const geminiAts = require("./ats-gemini.cjs");
+ const mammoth = require("mammoth");
+ const multer = require("multer");
++
++// Import 3-tier AI system
++const AIOrchestrator = require('./ai-system/orchestrator.cjs');
++const aiOrchestrator = new AIOrchestrator();
++const logger = require('./ai-system/utils/logger.cjs');
+ 
+ const app = express();
+ app.use(express.json());
+@@ -227,11 +233,44 @@
+   return Math.round(Math.min(score, 100));
+ }
+ 
++// New endpoint for AI-powered analysis
++app.post("/api/ai-ats-check", upload.single("resume"), async (req, res) => {
++  try {
++    const jd = req.body.jobDescription || "";
++    if (!req.file) return res.status(400).json({ error: "No file uploaded" });
++
++    let txt;
++    try {
++      txt = await extractTextFromFileNew(req.file.path, req.file.originalname, req.file.mimetype);
++    } catch (extractError) {
++      console.error("Extraction failed:", extractError.message);
++      return res.status(400).json({ 
++        error: "Text extraction failed",
++        message: extractError.message
++      });
++    }
++
++    // Use 3-tier AI system for analysis
++    const aiResult = await aiOrchestrator.analyzeResume(txt, jd, {
++      detailed: true,
++      includeSuggestions: true
++    });
++
++    // Clean up file
++    await fs.unlink(req.file.path).catch(() => {});
++
++    return res.json({ 
++      result: aiResult,
++      analysis_source: aiResult.metadata?.usedTier || 'unknown'
++    });
++  } catch (err) {
++    console.error(err);
++    return res.status(500).json({ error: err.message });
++  }
++});
++
++// Keep old endpoint for backward compatibility
+ app.post("/api/ats-check", upload.single("resume"), async (req, res) => {
+-  try {
+-    const jd = req.body.jobDescription || "";
+-    if (!req.file) return res.status(400).json({ error: "No file uploaded" });
+-
+     let txt;
+     try {
+       txt = await extractTextFromFileNew(req.file.path, req.file.originalname, req.file.mimetype);
+@@ -249,20 +288,28 @@
+           "Try converting your file to a different format (DOCX or TXT)."
+       });
+     }
+-
+     // Only delete if extraction was successful
+     await fs.unlink(req.file.path).catch(() => {});
+     console.log("File cleaned up:", req.file.path);
+ 
+     const result = scoreResume(txt, jd);
+-    return res.json({ result });
+-  } catch (err) {
+-    console.error(err);
+-    return res.status(500).json({ error: err.message });
+-  }
++    return res.json({ 
++      result,
++      analysis_source: 'legacy_rules' 
++    });
+ });
+ 
++// AI system health check endpoint
++app.get("/api/ai-health", async (req, res) => {
++  try {
++    const health = await aiOrchestrator.checkHealth();
++    res.json({ health, status: aiOrchestrator.getStatus() });
++  } catch (error) {
++    res.status(500).json({ error: error.message });
++  }
++});
++
+ const PORT = process.env.PORT || 3001;
+ app.listen(PORT, () => {
+-  console.log(`Server running on port ${PORT}`);
++  console.log(`Server running on port ${PORT} with 3-tier AI system`);
+ });

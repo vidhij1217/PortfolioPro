@@ -1,0 +1,87 @@
+/* minimal editor styles */
+.editor-layout { display:flex; height:100vh; }
+.editor-sidebar { width:340px; border-right:1px solid #eee; padding:16px; overflow:auto; background:#fafafa; }
+.editor-preview { flex:1; display:flex; flex-direction:column; overflow:auto; }
+.editor-canvas { flex:1; padding:24px; background:#fff; }
+.editor-field { margin-bottom:14px; }
+.editor-field label { display:block; margin-bottom:6px; font-weight:600; color:#333; }
+.editor-field input, .editor-field textarea { width:100%; padding:8px; border:1px solid #ddd; border-radius:6px; }
+.editor-repeater { margin-bottom:12px; }
+.repeater-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
+.repeater-item { padding:10px; border:1px dashed #ddd; margin-bottom:8px; border-radius:8px; background:#fff; }
+.repeater-item-header { display:flex; justify-content:space-between; margin-bottom:8px; }
+
+/* Editor toolbar with save button */
+.editor-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 24px;
+  background: #fff;
+  border-bottom: 1px solid #eee;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}
+
+.editor-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.unsaved-changes {
+  color: #f59e0b;
+  font-weight: 500;
+}
+
+.save-success {
+  color: #10b981;
+  font-weight: 500;
+}
+
+.editor-save-btn {
+  padding: 10px 24px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+}
+
+.editor-save-btn:hover:not(:disabled) {
+  box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+  transform: translateY(-2px);
+}
+
+.editor-save-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  background: #9ca3af;
+}
+
+/* ============================= */
+/* TEMPLATE ISOLATION LAYER */
+/* ============================= */
+
+.template-root {
+  background: #0f0f0f;
+  color: #f5f5f5;
+  min-height: 100%;
+}
+
+/* Force readable text inside templates */
+.template-root h1,
+.template-root h2,
+.template-root h3,
+.template-root h4,
+.template-root h5,
+.template-root h6,
+.template-root p,
+.template-root span,
+.template-root div,
+.template-root li,
+.template-root a {
+  color: inherit;
+}
